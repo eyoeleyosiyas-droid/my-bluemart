@@ -352,8 +352,8 @@ async function openAccount() {
   if (!r.success) return;
   const p = r.profile;
   $('#acct-info').replaceChildren(
-    p.email ? h('span', {}, p.email, ' ', h('span', { class: 'pill ' + (p.email_verified ? 'ok' : 'warn') }, p.email_verified ? 'email confirmed' : 'email not confirmed')) : null,
-    p.member_since ? h('span', { class: 'mut' }, 'Member since ' + when(p.member_since).toLocaleDateString()) : null,
+    p.email ? h('span', {}, p.email, ' ', h('span', { class: 'pill ' + (p.email_verified ? 'ok' : 'warn') }, p.email_verified ? 'email confirmed' : 'email not confirmed')) : '',
+    p.member_since ? h('span', { class: 'mut' }, 'Member since ' + when(p.member_since).toLocaleDateString()) : '',
     h('span', { class: 'mut' }, p.google_linked ? (p.has_password ? 'Sign-in: password and Google' : 'Sign-in: Google (no password set)') : 'Sign-in: password'));
   $('#acct-info').hidden = false;
 }
@@ -562,7 +562,7 @@ function renderProduct(p) {
           h('button', { class: 'btn ghost sm', type: 'button', on: { click: () => showProduct(o.id) } }, 'View'),
           omine ? h('span', { class: 'mut', style: 'font-size:.8rem' }, 'Your listing') : h('button', { class: 'btn sm', type: 'button', disabled: oq <= 0, 'aria-label': 'Add to cart from ' + o.Seller, on: { click: () => addToCart(o.id, 1) } }, oq <= 0 ? 'Sold out' : 'Add to cart')));
     })) : null;
-  body.replaceChildren(backButton(), h('div', { class: 'pd' }, gal, info), otherBox);
+  body.replaceChildren(backButton(), h('div', { class: 'pd' }, gal, info), otherBox || '');
 }
 let reportCtx = null;
 function openReport(p) {
@@ -605,7 +605,7 @@ async function openSeller(username) {
       h('div', {}, h('h2', {}, s.display_name || s.username),
         h('p', { class: 'mut' }, '@' + s.username + (s.location ? ' · ' + s.location : '')))),
     h('p', { class: 'mut', style: 'margin:0 0 12px;font-size:.88rem' }, sellerStats(s)),
-    s.bio ? h('p', { class: 'bio' }, s.bio) : null,
+    s.bio ? h('p', { class: 'bio' }, s.bio) : '',
     h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { class: 'btn ghost sm', type: 'button', on: { click: () => {
       d.close(); Object.assign(S, { q: '', cat: 'all', seller: s.username, minP: '', maxP: '', stock: false, page: 1 });
       syncFilterInputs(); renderCats(); view('shop'); refreshProducts();
@@ -705,7 +705,7 @@ async function loadOrders() {
   const shown = r.orders.filter(o => !(o.status === 'cancelled' && o.payment_status === 'unpaid'));
   const hidden = r.orders.length - shown.length;
   if (!shown.length) return box.replaceChildren(empty('No orders yet', 'When you buy something it will show up here.', ['Start shopping', () => view('shop')]));
-  box.replaceChildren(...shown.map(orderCard), hidden ? h('p', { class: 'mut', style: 'font-size:.8rem;text-align:center' }, `${hidden} abandoned checkout${hidden === 1 ? '' : 's'} not shown.`) : null);
+  box.replaceChildren(...shown.map(orderCard), hidden ? h('p', { class: 'mut', style: 'font-size:.8rem;text-align:center' }, `${hidden} abandoned checkout${hidden === 1 ? '' : 's'} not shown.`) : '');
   renderBadges();
 }
 function orderCard(o) {
